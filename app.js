@@ -1,0 +1,39 @@
+import "dotenv/config";
+import express from "express"
+import cookieParser from "cookie-parser"
+import helmet from "helmet";
+import cors from "cors";
+import { allRoutes } from "./src/module/routes/index.js";
+import fileUpload from "express-fileupload";
+import { mongoConnection } from "./src/config/mongoDbConfig.js";
+
+var app = express();
+
+app.use(express.json());
+app.use(express.urlencoded({ extended: false }));
+app.use(cookieParser());
+app.use(helmet());
+app.use(fileUpload());
+
+app.use(cors({
+    origin: '*',
+    credentials: true
+  }
+));
+
+(
+  async () => {
+    await mongoConnection();
+  }
+)();
+
+// machine code round all module routes
+app.use("/", allRoutes);
+
+const port = process.env.PORT;
+// server listening on port 4500
+app.listen(port, ()=>{
+  console.log(`server listening on ${port}`);  
+})
+
+export default app;
